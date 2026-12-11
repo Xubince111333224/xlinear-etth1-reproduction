@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+dataset/
+runs*/
+training.log
+run_*/
+checkpoints/
+results/
+test_results/
+result.txt
+*.pth
+.venv/
