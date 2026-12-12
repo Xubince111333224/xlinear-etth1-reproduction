@@ -47,6 +47,14 @@ def score(model, batches):
     return squared / count, absolute / count, count
 
 
+def build_model(horizon, channels):
+    hp = SimpleNamespace(seq_len=96, pred_len=horizon, d_model=512, enc_in=channels,
+                         t_ff=128, c_ff=7, usenorm=1, embed_dropout=0, c_dropout=0,
+                         head_dropout=0.2 if horizon == 96 else 0.4,
+                         t_dropout=0 if horizon == 96 else 0.2, features="MS")
+    return Model(hp)
+
+
 def fit(job):
     group, loads, horizon, seed, folder = job
     random.seed(seed)
@@ -54,11 +62,7 @@ def fit(job):
     torch.manual_seed(seed)
     torch.set_num_threads(2)
     columns = [LOADS.index(name) for name in loads] + [6]
-    hp = SimpleNamespace(seq_len=96, pred_len=horizon, d_model=512, enc_in=len(columns),
-                         t_ff=128, c_ff=7, usenorm=1, embed_dropout=0, c_dropout=0,
-                         head_dropout=0.2 if horizon == 96 else 0.4,
-                         t_dropout=0 if horizon == 96 else 0.2, features="MS")
-    model = Model(hp)
+    model = build_model(horizon, len(columns))
     train, val = [loader(s, horizon, columns) for s in ("train", "val")]
     opt = torch.optim.Adam(model.parameters(), lr=0.0001)
     # The published type3 schedule starts at OneCycleLR's initial 1/25 rate.

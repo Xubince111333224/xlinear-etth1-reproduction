@@ -13,6 +13,7 @@ python download_data.py
 python run_etth1.py --output run_original
 python verify_results.py dataset/ETTh1.csv run_original --output run_original/comparison.csv
 python experiment.py --output runs_new --workers 3
+python report_results.py runs_new --output runs_new/report
 ```
 
 两个训练入口要求输出目录为新目录。减少 --workers 可降低峰值内存。run_etth1.py 读取原作者的 Bash 配置并运行 Python 训练入口。experiment.py 直接使用原模型与数据读取类，按验证集 MSE 保存权重，按验证集 MAE 排序输入组合。输出包含逐轮验证记录、模型权重、ranking.csv 和 test_results.csv。
